@@ -1,0 +1,53 @@
+name: CD Pipeline - Main Branch
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+
+jobs:
+  build-and-push:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      environment: 'production'
+      push_to_registry: true
+      run_tests: true
+    
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up Docker Compose
+      run: |
+        docker-compose -f docker-compose.yml up -d --build
+        sleep 10
+        docker-compose ps
+    
+    - name: Run integration tests
+      run: |
+        # Test backend
+        curl -f http://localhost:5000/api/ || exit 1
+        # Test frontend
+        curl -f http://localhost:80 || exit 1
+    
+    - name: Notify success
+      if: success()
+      run: |
+        echo "🚀 Deployment completed successfully!"
+        echo "Backend: http://localhost:5000"
+        echo "Frontend: http://localhost:80"
+    
+    - name: Create GitHub Release
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v1
+      with:
+        generate_release_notes: true
+        files: |
+          README.md
+          docker-compose.yml

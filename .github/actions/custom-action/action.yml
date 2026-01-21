@@ -1,0 +1,5 @@
+name: 'Custom Action: Check Requirements'
+description: 'Check if requirements.txt has version pinned'
+runs:
+  using: 'node16'
+  main: 'index.js'

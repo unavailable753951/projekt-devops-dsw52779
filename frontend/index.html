@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gra Losowa - DevOps Projekt</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 GRA LOSOWA</h1>
+            <p class="subtitle">Projekt DevOps - Ocena 5.0</p>
+            <div class="player-info">
+                <input type="text" id="playerName" placeholder="Wpisz swoje imię" value="Gracz">
+                <div class="score-board">
+                    <span>Wynik: <span id="score">0</span></span>
+                    <span>Combo: <span id="combo">0</span>x</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="game-area">
+                <div class="winning-number">
+                    <h2>WYGRYWAJĄCA CYFRA:</h2>
+                    <div class="number-display" id="winningNumber">?</div>
+                </div>
+
+                <div class="buttons-container">
+                    <button class="game-btn" id="btn0">?</button>
+                    <button class="game-btn" id="btn1">?</button>
+                    <button class="game-btn" id="btn2">?</button>
+                    <button class="game-btn" id="btn3">?</button>
+                </div>
+
+                <div class="controls">
+                    <button id="newGameBtn">NOWA GRA</button>
+                    <button id="showScoresBtn">TABELA WYNIKÓW</button>
+                    <button id="showStatsBtn">STATYSTYKI</button>
+                </div>
+            </div>
+
+            <div class="results">
+                <div class="scores-panel" id="scoresPanel">
+                    <h3>🏆 TOP 10 WYNIKÓW</h3>
+                    <div id="scoresList"></div>
+                </div>
+                
+                <div class="instructions">
+                    <h3>📋 INSTRUKCJA</h3>
+                    <ol>
+                        <li>Na górze wyświetlana jest wygrywająca cyfra (0-9)</li>
+                        <li>Kliknij jeden z 4 przycisków</li>
+                        <li>Tylko jeden przycisk ma poprawną cyfrę</li>
+                        <li>Trafienie zwiększa combo i punkty</li>
+                        <li>Pomyłka resetuje combo do zera</li>
+                    </ol>
+                    <p class="hint">💡 <strong>Strategia:</strong> Im dłuższe combo, tym więcej punktów zdobywasz!</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Autor: <strong id="authorId">DSW52779</strong></p>
+            <p>Projekt Nowatorski - DevOps | GitHub Actions + Docker + Docker Compose</p>
+            <div class="status" id="apiStatus"></div>
+        </footer>
+    </div>
+
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Wynik</h2>
+            <p id="modalMessage"></p>
+            <button id="modalClose">OK</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

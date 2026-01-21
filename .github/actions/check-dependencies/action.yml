@@ -1,0 +1,79 @@
+name: 'Check Dependencies'
+description: 'Custom action to check Python dependencies for security vulnerabilities'
+author: 'DSW52779'
+inputs:
+  requirements_file:
+    description: 'Path to requirements.txt'
+    required: false
+    default: 'backend/requirements.txt'
+outputs:
+  has_vulnerabilities:
+    description: 'Whether vulnerabilities were found'
+    value: ${{ steps.check.outputs.has_vulnerabilities }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Check Python dependencies
+      id: check
+      shell: bash
+      run: |
+        echo "🔍 Checking dependencies in ${{ inputs.requirements_file }}"
+        
+        # Check for known vulnerable packages
+        VULNERABLE_PACKAGES=()
+        
+        # List of packages to check (example)
+        declare -A VULNERABLE_VERSIONS=(
+          ["Flask"]="<2.0.0"
+          ["requests"]="<2.25.0"
+        )
+        
+        while IFS= read -r line; do
+          # Skip empty lines and comments
+          [[ -z "$line" || "$line" == \#* ]] && continue
+          
+          # Extract package name and version
+          if [[ "$line" =~ ^([a-zA-Z0-9_-]+)([=<>!]=?[0-9.*]+)? ]]; then
+            pkg="${BASH_REMATCH[1]}"
+            version="${BASH_REMATCH[2]:-}"
+            
+            # Check if package is in our vulnerable list
+            if [[ -n "${VULNERABLE_VERSIONS[$pkg]}" ]]; then
+              echo "⚠️  Package $pkg$version might have known vulnerabilities"
+              VULNERABLE_PACKAGES+=("$pkg")
+            fi
+          fi
+        done < "${{ inputs.requirements_file }}"
+        
+        if [ ${#VULNERABLE_PACKAGES[@]} -gt 0 ]; then
+          echo "::warning::Found ${#VULNERABLE_PACKAGES[@]} packages that might have vulnerabilities: ${VULNERABLE_PACKAGES[*]}"
+          echo "has_vulnerabilities=true" >> $GITHUB_OUTPUT
+        else
+          echo "✅ No known vulnerable packages found"
+          echo "has_vulnerabilities=false" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Generate dependency report
+      if: always()
+      shell: bash
+      run: |
+        echo "📊 DEPENDENCY REPORT" > dependency-report.md
+        echo "====================" >> dependency-report.md
+        echo "" >> dependency-report.md
+        echo "Generated: $(date)" >> dependency-report.md
+        echo "" >> dependency-report.md
+        echo "## Requirements File: ${{ inputs.requirements_file }}" >> dependency-report.md
+        echo "" >> dependency-report.md
+        echo "```" >> dependency-report.md
+        cat "${{ inputs.requirements_file }}" >> dependency-report.md
+        echo "```" >> dependency-report.md
+        echo "" >> dependency-report.md
+        
+        # Upload report as artifact
+        echo "DEPENDENCY_REPORT=dependency-report.md" >> $GITHUB_ENV
+      
+    - name: Upload dependency report
+      uses: actions/upload-artifact@v3
+      with:
+        name: dependency-report
+        path: dependency-report.md
