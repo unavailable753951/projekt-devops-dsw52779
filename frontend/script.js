@@ -5,7 +5,7 @@ class Game {
         this.winningNumber = null;
         this.correctButton = null;
         this.playerName = 'Gracz';
-        this.apiUrl = 'http://localhost:5000/api';
+        this.apiUrl = '/api';  
         
         this.init();
     }
